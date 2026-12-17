@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+# Backups têm dados pessoais das alunas
+backup-aulas*.json
+caderno-de-aulas-*.json
