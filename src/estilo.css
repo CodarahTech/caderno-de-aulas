@@ -106,11 +106,8 @@ a { color: var(--magenta); }
 .friso { height: 110px; margin: 72px auto 40px; aspect-ratio: 129 / 43; background: url("./arte/lirio.webp") 62% 50% / 190%; mask: url("./arte/friso.svg") center / contain no-repeat; }
 
 /* Botões */
-.botao { display: inline-flex; border: 0; background: none; padding: 0; font-weight: 700; text-align: left; }
-.botao > span { background: var(--tinta); color: var(--petala); border-radius: 99px; padding: 0 22px; height: 48px; display: grid; place-items: center; }
-.botao > i { background: var(--magenta); color: var(--petala); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; transition: transform 0.2s; }
-.botao:not(:disabled):hover > i { transform: translateX(4px); }
-.escuro .botao > span { background: var(--orquidea); color: var(--tinta); }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 99px; background: var(--magenta); color: var(--petala); font-weight: 700; }
+.botao:not(:disabled):hover { background: var(--ameixa); }
 .botao-leve { display: inline-flex; align-items: center; justify-content: center; gap: 8px; position: relative; height: 48px; padding: 0 20px; border: 1.5px solid currentcolor; border-radius: 99px; background: none; font-weight: 500; }
 .botao-leve:hover { background: var(--tinta); color: var(--petala); }
 .botao-leve input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }

@@ -19,7 +19,7 @@ export default function Perfil({ aluna, aulas, acoes, voltar, editar }) {
           <div className="acoes">
             <Situacao valor={aluna.status} onClick={() => acoes.alternarStatus(aluna)} />
             <button type="button" className="botao-leve" onClick={editar}><Pencil size={16} />Editar</button>
-            <BotaoIcone rotulo="Apagar aluna" perigo onClick={() => acoes.removerAluna(aluna)}><Trash2 size={18} /></BotaoIcone>
+            <BotaoIcone rotulo="Apagar aluno" perigo onClick={() => acoes.removerAluna(aluna)}><Trash2 size={18} /></BotaoIcone>
           </div>
         </div>
 
@@ -41,7 +41,7 @@ export default function Perfil({ aluna, aulas, acoes, voltar, editar }) {
 
         <h2>Histórico de aulas</h2>
         {historico.length === 0 ? (
-          <Vazio>Nenhuma aula registrada ainda para essa aluna.</Vazio>
+          <Vazio>Nenhuma aula registrada ainda para esse aluno.</Vazio>
         ) : (
           <div className="linhas">
             {historico.map((aula) => (

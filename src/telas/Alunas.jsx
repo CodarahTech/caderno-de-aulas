@@ -44,7 +44,7 @@ function Formulario({ inicial, salvar, cancelar }) {
     <form className="folha" onSubmit={enviar}>
       <div className="campos">
         <Campo rotulo="Nome">
-          <input className="entrada" required maxLength={120} autoFocus value={form.nome} onChange={mudar("nome")} placeholder="Nome da aluna" />
+          <input className="entrada" required maxLength={120} autoFocus value={form.nome} onChange={mudar("nome")} placeholder="Nome do aluno" />
         </Campo>
         <Campo rotulo="Plano mensal">
           <select className="entrada" value={form.plano} onChange={mudar("plano")}>
@@ -64,8 +64,8 @@ function Formulario({ inicial, salvar, cancelar }) {
         </Campo>
         <Campo rotulo="Status">
           <select className="entrada" value={form.status} onChange={mudar("status")}>
-            <option>Ativa</option>
-            <option>Inativa</option>
+            <option value="Ativa">Ativo</option>
+            <option value="Inativa">Inativo</option>
           </select>
         </Campo>
         <Campo rotulo="Aulas dadas antes do sistema">
@@ -114,14 +114,14 @@ function Formulario({ inicial, salvar, cancelar }) {
       )}
 
       <div className="acoes">
-        <Botao type="submit" disabled={salvando} Icone={Check}>{salvando ? "Salvando…" : "Salvar aluna"}</Botao>
+        <Botao type="submit" disabled={salvando} Icone={Check}>{salvando ? "Salvando…" : "Salvar aluno"}</Botao>
         <button type="button" className="botao-leve" onClick={cancelar}>Cancelar</button>
       </div>
     </form>
   );
 }
 
-const FILTROS = [["todas", "Todas"], ["ativas", "Ativas"], ["inativas", "Inativas"]];
+const FILTROS = [["todas", "Todos"], ["ativas", "Ativos"], ["inativas", "Inativos"]];
 
 export default function Alunas({ alunas, aulas, acoes, abrirPerfil, editarId }) {
   const [editando, setEditando] = useState(() => alunas.find((a) => a.id === editarId) || null);
@@ -130,11 +130,11 @@ export default function Alunas({ alunas, aulas, acoes, abrirPerfil, editarId }) 
 
   return (
     <>
-      <Capa titulo="Alunas" />
+      <Capa titulo="Alunos" />
       <div className="pagina">
         {editando ? (
           <>
-            <h2>{editando.id ? `Editar ${editando.nome}` : "Nova aluna"}</h2>
+            <h2>{editando.id ? `Editar ${editando.nome}` : "Novo aluno"}</h2>
             <Formulario
               key={editando.id || "nova"}
               inicial={editando}
@@ -149,12 +149,12 @@ export default function Alunas({ alunas, aulas, acoes, abrirPerfil, editarId }) 
                 <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{rotulo}</button>
               ))}
             </div>
-            <Botao Icone={Plus} onClick={() => setEditando(novaAluna())}>Nova aluna</Botao>
+            <Botao Icone={Plus} onClick={() => setEditando(novaAluna())}>Novo aluno</Botao>
           </div>
         )}
 
         {visiveis.length === 0 && !editando && (
-          <Vazio>{alunas.length ? "Nenhuma aluna nesse filtro." : "Ainda não há alunas. Clique em “Nova aluna” para começar."}</Vazio>
+          <Vazio>{alunas.length ? "Nenhum aluno nesse filtro." : "Ainda não há alunos. Clique em “Novo aluno” para começar."}</Vazio>
         )}
 
         {visiveis.length > 0 && (

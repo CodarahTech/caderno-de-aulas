@@ -128,7 +128,7 @@ public class Alunas {
 
     public void travar(String dona, String id) {
         jdbc.sql("SELECT id FROM alunas WHERE id = ? AND professora_id = ? FOR UPDATE").params(id, dona)
-                .query(String.class).optional().orElseThrow(() -> naoEncontrado("Aluna não encontrada"));
+                .query(String.class).optional().orElseThrow(() -> naoEncontrado("Aluno não encontrado"));
     }
 
     public void remover(String dona, String id) {

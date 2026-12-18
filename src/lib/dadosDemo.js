@@ -89,7 +89,7 @@ export function criarDadosDemo(dataDeHoje = hoje()) {
   const ideias = [
     ["Pedir comida em inglês", "Usar um cardápio de verdade. Uma é a cliente, a outra atende. Bom para quem trava no speaking.", ""],
     ["Two truths and a lie", "Aquecimento de 10 minutos para present perfect: \"I have never...\"", ""],
-    ["Resumo de episódio", "A aluna conta o último episódio que viu usando só past simple.", ""],
+    ["Resumo de episódio", "O aluno conta o último episódio que viu usando só past simple.", ""],
     ["Pronúncia do -ed", "Separar 15 verbos em /t/, /d/ e /ɪd/ antes de ler em voz alta.", ""],
   ].map(([titulo, texto, link], i) => ({
     id: `demo-ideia-${i + 1}`, titulo, texto, link, criada_em: `${somarMes(mesAtual, -1)}-${22 - i * 5}`,

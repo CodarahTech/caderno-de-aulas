@@ -28,9 +28,9 @@ export default function Conta({ dados, conta, importar, recarregar }) {
       await importar(novos);
       await recarregar();
       setAviso(
-        `Importado. Alunas: ${novos.alunas.length}, aulas: ${novos.aulas.length}, ` +
+        `Importado. Alunos: ${novos.alunas.length}, aulas: ${novos.aulas.length}, ` +
         `pagamentos: ${novos.pagamentos.length}, ideias: ${novos.ideias.length}.` +
-        (ignorados ? ` ${ignorados} registros sem aluna ou com data inválida ficaram de fora.` : ""),
+        (ignorados ? ` ${ignorados} registros sem aluno ou com data inválida ficaram de fora.` : ""),
       );
     } catch (erro) {
       console.error(erro);
@@ -50,7 +50,7 @@ export default function Conta({ dados, conta, importar, recarregar }) {
 
         <section className="folha">
           <h2>Seus dados</h2>
-          <p>O backup tem dados pessoais das alunas. Guarde em um lugar seguro e não envie para ninguém.</p>
+          <p>O backup tem dados pessoais dos alunos. Guarde em um lugar seguro e não envie para ninguém.</p>
           <div className="acoes">
             <Botao Icone={Download} onClick={exportar}>Baixar backup</Botao>
             {vazia && (
@@ -60,7 +60,7 @@ export default function Conta({ dados, conta, importar, recarregar }) {
               </label>
             )}
           </div>
-          {!vazia && <p className="suave">A importação só aparece quando a conta está vazia, para não duplicar alunas.</p>}
+          {!vazia && <p className="suave">A importação só aparece quando a conta está vazia, para não duplicar alunos.</p>}
           {aviso && <div role="status" className="aviso">{aviso}</div>}
         </section>
       </div>
