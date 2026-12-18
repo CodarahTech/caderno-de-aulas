@@ -2,34 +2,39 @@ import { useEffect, useState } from "react";
 import Caderno from "./Caderno.jsx";
 import Login, { NovaSenha } from "./telas/Login.jsx";
 import { Vazio } from "./componentes.jsx";
-import { supabase } from "./lib/supabase.js";
-import { repositorioSupabase } from "./lib/repositorioSupabase.js";
+import { api } from "./lib/api.js";
+import { repositorioApi } from "./lib/repositorioApi.js";
+
+// O link do e-mail de recuperação chega como /?redefinir=<token>.
+function tokenDoLink() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("redefinir");
+}
 
 export default function App() {
   const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
-  const [trocandoSenha, setTrocandoSenha] = useState(false);
+  const [tokenSenha, setTokenSenha] = useState(tokenDoLink);
 
   useEffect(() => {
-    if (!supabase) return undefined;
-    const { data } = supabase.auth.onAuthStateChange((evento, novaSessao) => {
-      if (evento === "PASSWORD_RECOVERY") setTrocandoSenha(true);
-      setSessao(novaSessao);
-    });
-    return () => data.subscription.unsubscribe();
+    // tira o token do endereço depois de guardar no estado
+    if (tokenSenha) window.history.replaceState(null, "", window.location.pathname);
+  }, [tokenSenha]);
+
+  useEffect(() => {
+    const cancelar = api.auth.aoMudar(setSessao);
+    api.auth.iniciar();
+    return cancelar;
   }, []);
 
-  if (!supabase) {
-    return <Vazio>Falta configurar VITE_SUPABASE_URL e VITE_SUPABASE_KEY. Veja o README.</Vazio>;
-  }
   if (sessao === undefined) return <Vazio>Carregando caderno…</Vazio>;
+  if (tokenSenha) return <NovaSenha token={tokenSenha} aoTerminar={() => setTokenSenha(null)} />;
   if (!sessao) return <Login />;
-  if (trocandoSenha) return <NovaSenha aoTerminar={() => setTrocandoSenha(false)} />;
 
   return (
     <Caderno
       key={sessao.user.id}
-      repositorio={repositorioSupabase}
-      conta={{ email: sessao.user.email, sair: () => supabase.auth.signOut({ scope: "local" }) }}
+      repositorio={repositorioApi}
+      conta={{ email: sessao.user.email, sair: () => api.auth.sair() }}
     />
   );
 }
