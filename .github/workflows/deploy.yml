@@ -1,0 +1,107 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Montando o site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      source-sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Pegando o SHA da main
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: api/pom.xml
+      - run: npm ci && npm test && npm run build
+      - name: Gerando o jar
+        working-directory: api
+        run: |
+          chmod +x mvnw
+          ./mvnw -B package
+      - name: Separando os arquivos do deploy
+        run: |
+          test -s dist/index.html
+          mkdir -p release/api
+          mv dist release/dist
+          jars=(api/target/*.jar)
+          test "${#jars[@]}" -eq 1
+          test -s "${jars[0]}"
+          cp -- "${jars[0]}" release/api/caderno.jar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: release/
+          if-no-files-found: error
+
+  deploy:
+    name: Publicando o dist na branch deploy
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - name: Atualizando a branch deploy
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ needs.build.outputs.source-sha }}
+        run: |
+          test -s dist/index.html
+          test -s api/caderno.jar
+          git init -b deploy
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config credential.helper '!gh auth git-credential'
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git add -A
+          published_ref=$(git ls-remote --refs origin refs/heads/deploy)
+          published_sha=
+          if [ -n "$published_ref" ]; then
+            git fetch --quiet --depth=1 origin refs/heads/deploy:refs/remotes/origin/deploy
+            published_sha=$(git rev-parse --verify 'refs/remotes/origin/deploy^{commit}')
+            published_tree=$(git rev-parse "$published_sha^{tree}")
+            built_tree=$(git write-tree)
+            if [ "$built_tree" = "$published_tree" ]; then
+              echo "Esse build já está na branch deploy."
+              exit 0
+            fi
+          fi
+          git commit -m 'chore: publicando o build do caderno de aulas'
+          current=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$current" != "$SOURCE_SHA" ]; then
+            echo "Já tem outro commit na main. Pulando este build."
+            exit 0
+          fi
+          git push --force-with-lease="refs/heads/deploy:$published_sha" origin HEAD:refs/heads/deploy
