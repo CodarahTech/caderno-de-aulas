@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Download, LogOut, Upload } from "lucide-react";
-import { estilos } from "../estilos.js";
+import { Botao, Capa } from "../componentes.jsx";
 import { gerarBackup, lerBackup } from "../lib/backup.js";
 import { hoje } from "../lib/datas.js";
 
@@ -40,38 +40,30 @@ export default function Conta({ dados, conta, importar, recarregar }) {
   };
 
   return (
-    <div>
-      <h2 style={estilos.h2}>Conta</h2>
-      <div style={estilos.formCard}>
-        <div style={estilos.listSub}>Você entrou como {conta.email}</div>
-        <div style={{ ...estilos.formActions, justifyContent: "flex-start" }}>
-          <button type="button" style={estilos.ghostBtn} onClick={conta.sair}><LogOut size={16} />Sair</button>
+    <>
+      <Capa titulo="Conta" />
+      <div className="pagina">
+        <div className="topo">
+          <p>Você entrou como <strong>{conta.email}</strong></p>
+          <button type="button" className="botao-leve" onClick={conta.sair}><LogOut size={18} />Sair</button>
         </div>
-      </div>
 
-      <h3 style={estilos.h3}>Seus dados</h3>
-      <div style={estilos.formCard}>
-        <div style={estilos.listSub}>
-          O backup tem dados pessoais das alunas. Guarde em um lugar seguro e não envie para ninguém.
-        </div>
-        <div style={{ ...estilos.formActions, justifyContent: "flex-start", flexWrap: "wrap" }}>
-          <button type="button" style={estilos.primaryBtn} onClick={exportar}><Download size={16} />Baixar backup</button>
-          {vazia && (
-            <label style={{ ...estilos.ghostBtn, position: "relative" }}>
-              <Upload size={16} />{importando ? "Importando…" : "Importar backup"}
-              <input
-                type="file"
-                accept=".json,application/json"
-                disabled={importando}
-                onChange={escolherArquivo}
-                style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
-              />
-            </label>
-          )}
-        </div>
-        {!vazia && <div style={{ ...estilos.listSub, marginTop: 10 }}>A importação só aparece quando a conta está vazia, para não duplicar alunas.</div>}
-        {aviso && <div role="status" style={{ ...estilos.empty, marginTop: 14 }}>{aviso}</div>}
+        <section className="folha">
+          <h2>Seus dados</h2>
+          <p>O backup tem dados pessoais das alunas. Guarde em um lugar seguro e não envie para ninguém.</p>
+          <div className="acoes">
+            <Botao Icone={Download} onClick={exportar}>Baixar backup</Botao>
+            {vazia && (
+              <label className="botao-leve">
+                <Upload size={18} />{importando ? "Importando…" : "Importar backup"}
+                <input type="file" accept=".json,application/json" disabled={importando} onChange={escolherArquivo} />
+              </label>
+            )}
+          </div>
+          {!vazia && <p className="suave">A importação só aparece quando a conta está vazia, para não duplicar alunas.</p>}
+          {aviso && <div role="status" className="aviso">{aviso}</div>}
+        </section>
       </div>
-    </div>
+    </>
   );
 }

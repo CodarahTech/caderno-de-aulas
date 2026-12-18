@@ -26,7 +26,7 @@ export default function App() {
     return cancelar;
   }, []);
 
-  if (sessao === undefined) return <Vazio>Carregando caderno…</Vazio>;
+  if (sessao === undefined) return <div className="pagina"><Vazio>Carregando caderno…</Vazio></div>;
   if (tokenSenha) return <NovaSenha token={tokenSenha} aoTerminar={() => setTokenSenha(null)} />;
   if (!sessao) return <Login />;
 

@@ -1,4 +1,4 @@
-import { mesDe, ultimoDia } from "./datas.js";
+import { DIAS, mesDe, paraTexto, ultimoDia } from "./datas.js";
 
 export const PLANOS = { Light: 4, Standard: 8, Fluency: 12 };
 
@@ -38,4 +38,22 @@ export function resumoDoMes(alunas, pagamentos, mes) {
     recebido += pagamento ? pagamento.valor : 0;
   }
   return { esperado, recebido, pendente: esperado - recebido };
+}
+
+// O próximo horário fixo entre as alunas ativas, a partir de agora.
+export function proximaAula(alunas, agora) {
+  const diaDeHoje = (agora.getDay() + 6) % 7;
+  const horaAgora = `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+  const candidatas = alunas.filter(ativa).flatMap((aluna) =>
+    aluna.horarios.map(({ dia, hora }) => {
+      let faltam = (DIAS.indexOf(dia) - diaDeHoje + 7) % 7;
+      if (faltam === 0 && hora < horaAgora) faltam = 7;
+      const data = paraTexto(new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + faltam));
+      const quando = faltam === 0 ? "Hoje" : faltam === 1 ? "Amanhã" : dia;
+      return { aluna, data, hora, quando };
+    }),
+  );
+  return candidatas
+    .filter(({ aluna, data }) => !aluna.inicio || aluna.inicio <= data)
+    .sort((a, b) => `${a.data}${a.hora}`.localeCompare(`${b.data}${b.hora}`))[0];
 }

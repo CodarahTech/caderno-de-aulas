@@ -1,34 +1,35 @@
-import { estilos } from "../estilos.js";
-import { Vazio } from "../componentes.jsx";
+import { Capa, Vazio } from "../componentes.jsx";
 import { DIAS } from "../lib/datas.js";
 import { ativa } from "../lib/calculos.js";
 
-export default function GradeHorarios({ alunas }) {
-  const todos = alunas.filter(ativa).flatMap((a) => a.horarios.map((h) => ({ ...h, nome: a.nome })));
+export default function GradeHorarios({ alunas, abrirPerfil }) {
+  const todos = alunas.filter(ativa).flatMap((aluna) => aluna.horarios.map((h) => ({ ...h, aluna })));
+  const diaDeHoje = DIAS[(new Date().getDay() + 6) % 7];
   return (
-    <div>
-      <h2 style={estilos.h2}>Visão geral dos horários</h2>
-      {todos.length === 0 ? (
-        <Vazio>Nenhum horário cadastrado ainda. Adicione dias e horários na aba Alunas.</Vazio>
-      ) : (
-        <div style={estilos.weekGrid}>
-          {DIAS.map((dia) => {
-            const doDia = todos.filter((h) => h.dia === dia).sort((a, b) => a.hora.localeCompare(b.hora));
-            return (
-              <div key={dia} style={estilos.weekCol}>
-                <div style={estilos.weekDayHeader}>{dia}</div>
-                {doDia.length === 0 && <div style={estilos.weekEmpty}>—</div>}
-                {doDia.map((h, i) => (
-                  <div key={i} style={estilos.weekSlot}>
-                    <span style={estilos.weekTime}>{h.hora}</span>
-                    <span style={estilos.weekName}>{h.nome}</span>
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <>
+      <Capa cursiva="Minha semana" titulo="Horários" />
+      <div className="pagina">
+        {todos.length === 0 ? (
+          <Vazio>Nenhum horário cadastrado ainda. Adicione dias e horários na aba Alunas.</Vazio>
+        ) : (
+          <div className="semana">
+            {DIAS.map((dia) => {
+              const doDia = todos.filter((h) => h.dia === dia).sort((a, b) => a.hora.localeCompare(b.hora));
+              return (
+                <div key={dia} className={dia === diaDeHoje ? "hoje" : undefined}>
+                  <h2>{dia}{dia === diaDeHoje && ", hoje"}</h2>
+                  {doDia.length === 0 && <p className="suave">Livre</p>}
+                  {doDia.map((h, i) => (
+                    <button key={i} type="button" className={h.aluna.plano} onClick={() => abrirPerfil(h.aluna.id)}>
+                      <strong>{h.hora}</strong>{h.aluna.nome}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

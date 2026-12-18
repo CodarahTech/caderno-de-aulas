@@ -2,7 +2,7 @@
 
 Sistema de gestão para professoras particulares: alunas, aulas, pagamentos e horários em um só lugar.
 
-![Painel com o resumo de cada aluna no mês](docs/painel.png)
+![Painel com o resumo de cada aluna no mês](docs/painel.webp)
 
 *Os prints usam a versão de demonstração. Todas as alunas são fictícias.*
 
@@ -19,10 +19,11 @@ Este projeto é a evolução dela: com banco de dados, login e espaço separado 
 - **Pagamentos e financeiro:** pago, pendente ou atrasado, e o recebido nos últimos 6 meses
 - **Horários:** a semana inteira em uma tela
 - **Ideias de aula:** anotações e links
+- **Flor de cada aluna:** um lírio em ponto cruz que ganha uma pétala a cada aula dada no mês
 - **Conta:** login, recuperação de senha, e backup para baixar e importar
 - **Modo demonstração:** dados fictícios, sem conexão com o banco
 
-![Tela do financeiro](docs/financeiro.png)
+![Tela do financeiro](docs/financeiro.webp)
 
 ## Tecnologias
 

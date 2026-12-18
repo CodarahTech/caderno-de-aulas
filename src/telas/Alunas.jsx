@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
-import { cores, estilos, fonteMono } from "../estilos.js";
-import { BotaoIcone, Campo, Horarios, Interesses, Situacao, Vazio } from "../componentes.jsx";
+import { Botao, BotaoIcone, Campo, Capa, Horarios, Interesses, Situacao, Vazio } from "../componentes.jsx";
 import { DIAS, hoje } from "../lib/datas.js";
 import { PLANOS, ativa, reais, totalDeAulas } from "../lib/calculos.js";
 
@@ -42,64 +41,61 @@ function Formulario({ inicial, salvar, cancelar }) {
   };
 
   return (
-    <form style={estilos.formCard} onSubmit={enviar}>
-      <div style={estilos.formGrid}>
+    <form className="folha" onSubmit={enviar}>
+      <div className="campos">
         <Campo rotulo="Nome">
-          <input style={estilos.input} required maxLength={120} autoFocus value={form.nome} onChange={mudar("nome")} placeholder="Nome da aluna" />
+          <input className="entrada" required maxLength={120} autoFocus value={form.nome} onChange={mudar("nome")} placeholder="Nome da aluna" />
         </Campo>
         <Campo rotulo="Plano mensal">
-          <select style={estilos.input} value={form.plano} onChange={mudar("plano")}>
+          <select className="entrada" value={form.plano} onChange={mudar("plano")}>
             {Object.entries(PLANOS).map(([nome, aulas]) => (
               <option key={nome} value={nome}>{nome} ({aulas} aulas/mês)</option>
             ))}
           </select>
         </Campo>
         <Campo rotulo="Valor mensal (R$)">
-          <input style={estilos.input} type="number" min="0" max="99999999" step="0.01" value={form.valor} onChange={mudar("valor")} placeholder="0,00" />
+          <input className="entrada" type="number" min="0" max="99999999" step="0.01" value={form.valor} onChange={mudar("valor")} placeholder="0,00" />
         </Campo>
         <Campo rotulo="Dia de vencimento">
-          <input style={estilos.input} type="number" min="1" max="31" required value={form.dia_vencimento} onChange={mudar("dia_vencimento")} />
+          <input className="entrada" type="number" min="1" max="31" required value={form.dia_vencimento} onChange={mudar("dia_vencimento")} />
         </Campo>
         <Campo rotulo="Início">
-          <input style={estilos.input} type="date" value={form.inicio || ""} onChange={mudar("inicio")} />
+          <input className="entrada" type="date" value={form.inicio || ""} onChange={mudar("inicio")} />
         </Campo>
         <Campo rotulo="Status">
-          <select style={estilos.input} value={form.status} onChange={mudar("status")}>
+          <select className="entrada" value={form.status} onChange={mudar("status")}>
             <option>Ativa</option>
             <option>Inativa</option>
           </select>
         </Campo>
         <Campo rotulo="Aulas dadas antes do sistema">
-          <input style={estilos.input} type="number" min="0" max="100000" value={form.aulas_anteriores} onChange={mudar("aulas_anteriores")} />
+          <input className="entrada" type="number" min="0" max="100000" value={form.aulas_anteriores} onChange={mudar("aulas_anteriores")} />
         </Campo>
       </div>
 
-      <div style={{ marginTop: 12 }}>
-        <Campo rotulo="Interesses (separe por vírgula)">
-          <input style={estilos.input} value={form.interesses} onChange={mudar("interesses")} placeholder="Ex: séries em inglês, viagens, negócios" />
-        </Campo>
-      </div>
+      <Campo rotulo="Interesses (separe por vírgula)">
+        <input className="entrada" value={form.interesses} onChange={mudar("interesses")} placeholder="Ex: séries em inglês, viagens, negócios" />
+      </Campo>
 
-      <div style={{ marginTop: 12 }}>
-        <span style={estilos.fieldLabel}>Dias e horários fixos</span>
-        <div style={estilos.scheduleBuilder}>
-          <select aria-label="Dia da semana" style={estilos.input} value={dia} onChange={(e) => setDia(e.target.value)}>
+      <div className="campo">
+        <span>Dias e horários fixos</span>
+        <div className="horario-novo">
+          <select aria-label="Dia da semana" className="entrada" value={dia} onChange={(e) => setDia(e.target.value)}>
             {DIAS.map((d) => <option key={d}>{d}</option>)}
           </select>
-          <input aria-label="Horário" style={estilos.input} type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
-          <button type="button" style={estilos.ghostBtn} onClick={adicionarHorario}><Plus size={14} />Adicionar</button>
+          <input aria-label="Horário" className="entrada" type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
+          <button type="button" className="botao-leve" onClick={adicionarHorario}><Plus size={16} />Adicionar</button>
         </div>
-        <div style={{ ...estilos.scheduleRow, marginTop: 8 }}>
+        <div className="etiquetas">
           {form.horarios.map((h, i) => (
-            <span key={i} style={estilos.chip}>
+            <span key={i} className="etiqueta">
               {h.dia} {h.hora}
               <button
                 type="button"
                 aria-label={`Remover ${h.dia} ${h.hora}`}
-                style={estilos.chipRemove}
                 onClick={() => setForm({ ...form, horarios: form.horarios.filter((_, j) => j !== i) })}
               >
-                <X size={11} />
+                <X size={14} />
               </button>
             </span>
           ))}
@@ -107,7 +103,7 @@ function Formulario({ inicial, salvar, cancelar }) {
       </div>
 
       {!form.id && (
-        <label style={{ ...estilos.listSub, display: "flex", gap: 8, alignItems: "center" }}>
+        <label className="marcar">
           <input
             type="checkbox"
             checked={form.primeiro_mes_pago}
@@ -117,11 +113,9 @@ function Formulario({ inicial, salvar, cancelar }) {
         </label>
       )}
 
-      <div style={estilos.formActions}>
-        <button type="button" style={estilos.ghostBtn} onClick={cancelar}><X size={16} />Cancelar</button>
-        <button type="submit" style={estilos.primaryBtn} disabled={salvando}>
-          <Check size={16} />{salvando ? "Salvando…" : "Salvar"}
-        </button>
+      <div className="acoes">
+        <Botao type="submit" disabled={salvando} Icone={Check}>{salvando ? "Salvando…" : "Salvar aluna"}</Botao>
+        <button type="button" className="botao-leve" onClick={cancelar}>Cancelar</button>
       </div>
     </form>
   );
@@ -135,71 +129,57 @@ export default function Alunas({ alunas, aulas, acoes, abrirPerfil, editarId }) 
   const visiveis = alunas.filter((a) => filtro === "todas" || ativa(a) === (filtro === "ativas"));
 
   return (
-    <div>
-      <div style={estilos.sectionHead}>
-        <h2 style={estilos.h2}>Alunas</h2>
-        <button type="button" style={estilos.primaryBtn} onClick={() => setEditando(novaAluna())}>
-          <Plus size={16} />Nova aluna
-        </button>
-      </div>
+    <>
+      <Capa titulo="Alunas" />
+      <div className="pagina">
+        {editando ? (
+          <>
+            <h2>{editando.id ? `Editar ${editando.nome}` : "Nova aluna"}</h2>
+            <Formulario
+              key={editando.id || "nova"}
+              inicial={editando}
+              salvar={acoes.salvarAluna}
+              cancelar={() => setEditando(null)}
+            />
+          </>
+        ) : (
+          <div className="topo">
+            <div className="filtros">
+              {FILTROS.map(([id, rotulo]) => (
+                <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{rotulo}</button>
+              ))}
+            </div>
+            <Botao Icone={Plus} onClick={() => setEditando(novaAluna())}>Nova aluna</Botao>
+          </div>
+        )}
 
-      {editando ? (
-        <Formulario
-          key={editando.id || "nova"}
-          inicial={editando}
-          salvar={acoes.salvarAluna}
-          cancelar={() => setEditando(null)}
-        />
-      ) : (
-        <div style={estilos.filterRow}>
-          {FILTROS.map(([id, rotulo]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setFiltro(id)}
-              style={{ ...estilos.filterBtn, ...(filtro === id ? estilos.filterBtnActive : {}) }}
-            >
-              {rotulo}
-            </button>
-          ))}
-        </div>
-      )}
+        {visiveis.length === 0 && !editando && (
+          <Vazio>{alunas.length ? "Nenhuma aluna nesse filtro." : "Ainda não há alunas. Clique em “Nova aluna” para começar."}</Vazio>
+        )}
 
-      {visiveis.length === 0 && !editando && (
-        <Vazio>{alunas.length ? "Nenhuma aluna nesse filtro." : "Ainda não há alunas. Clique em “Nova aluna” para começar."}</Vazio>
-      )}
-
-      <div style={estilos.list}>
-        {visiveis.map((aluna) => (
-          <div
-            key={aluna.id}
-            style={{ ...estilos.listRow, flexDirection: "column", alignItems: "stretch", gap: 8, opacity: ativa(aluna) ? 1 : 0.65 }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-              <div>
-                <span style={{ display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <button type="button" style={estilos.listNameBtn} onClick={() => abrirPerfil(aluna.id)}>{aluna.nome}</button>
+        {visiveis.length > 0 && (
+          <div className="linhas">
+            {visiveis.map((aluna) => (
+              <div key={aluna.id} className={`linha quebra${ativa(aluna) ? "" : " inativa"}`}>
+                <div className="corpo">
+                  <button type="button" className="nome" onClick={() => abrirPerfil(aluna.id)}>{aluna.nome}</button>
+                  <div className="suave">
+                    Plano {aluna.plano}, {PLANOS[aluna.plano]} aulas por mês. {reais(aluna.valor)}, vence dia {aluna.dia_vencimento}.
+                    {" "}{totalDeAulas(aluna, aulas)} aulas dadas no total.
+                  </div>
+                  <Horarios lista={aluna.horarios} />
+                  <Interesses texto={aluna.interesses} />
+                </div>
+                <div className="acoes">
                   <Situacao valor={aluna.status} onClick={() => acoes.alternarStatus(aluna)} />
-                </span>
-                <div style={estilos.listSub}>
-                  {aluna.plano} · {PLANOS[aluna.plano]} aulas/mês · {reais(aluna.valor)} · vence dia {aluna.dia_vencimento}
+                  <BotaoIcone rotulo={`Editar ${aluna.nome}`} onClick={() => { setEditando(aluna); window.scrollTo(0, 0); }}><Pencil size={18} /></BotaoIcone>
+                  <BotaoIcone rotulo={`Apagar ${aluna.nome}`} perigo onClick={() => acoes.removerAluna(aluna)}><Trash2 size={18} /></BotaoIcone>
                 </div>
               </div>
-              <div style={estilos.rowActions}>
-                <BotaoIcone rotulo={`Editar ${aluna.nome}`} onClick={() => setEditando(aluna)}><Pencil size={15} /></BotaoIcone>
-                <BotaoIcone rotulo={`Apagar ${aluna.nome}`} estilo={{ color: cores.coral }} onClick={() => acoes.removerAluna(aluna)}>
-                  <Trash2 size={15} />
-                </BotaoIcone>
-              </div>
-            </div>
-            <Interesses texto={aluna.interesses} />
-            <Horarios lista={aluna.horarios} />
-            <span style={{ fontSize: 12, color: cores.inkSoft, fontFamily: fonteMono }}>
-              Aulas realizadas: {totalDeAulas(aluna, aulas)}
-            </span>
+            ))}
           </div>
-        ))}
+        )}
       </div>
-    </div>
+    </>
   );
 }

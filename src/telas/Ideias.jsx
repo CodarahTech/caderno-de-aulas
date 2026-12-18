@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Check, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
-import { cores, estilos, fonteTexto } from "../estilos.js";
-import { BotaoIcone, Campo, Vazio } from "../componentes.jsx";
+import { Check, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Botao, BotaoIcone, Campo, Capa, Vazio } from "../componentes.jsx";
 import { dataBR, hoje } from "../lib/datas.js";
 
 // Só abre http/https. Qualquer outra coisa vira um endereço https comum.
@@ -18,67 +17,52 @@ export default function Ideias({ ideias, acoes }) {
   };
 
   return (
-    <div>
-      <div style={estilos.sectionHead}>
-        <h2 style={estilos.h2}>Ideias de aula</h2>
-        {!form && (
-          <button type="button" style={estilos.primaryBtn} onClick={() => setForm({ titulo: "", texto: "", link: "", criada_em: hoje() })}>
-            <Plus size={16} />Nova ideia
-          </button>
-        )}
-      </div>
-
-      {form && (
-        <form style={estilos.formCard} onSubmit={enviar}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <>
+      <Capa cursiva="Para a próxima" titulo="Ideias de aula" />
+      <div className="pagina">
+        {form ? (
+          <form className="folha" onSubmit={enviar}>
             <Campo rotulo="Título">
-              <input style={estilos.input} autoFocus value={form.titulo} onChange={mudar("titulo")} placeholder="Ex: Vídeo curto sobre phrasal verbs" />
+              <input className="entrada" autoFocus value={form.titulo} onChange={mudar("titulo")} placeholder="Ex: Vídeo curto sobre phrasal verbs" />
             </Campo>
             <Campo rotulo="Anotação">
-              <textarea
-                style={{ ...estilos.input, minHeight: 80, resize: "vertical", fontFamily: fonteTexto }}
-                value={form.texto}
-                onChange={mudar("texto")}
-                placeholder="Detalhe a ideia, com quem usar, dificuldade, etc."
-              />
+              <textarea className="entrada" value={form.texto} onChange={mudar("texto")} placeholder="Detalhe a ideia, com quem usar, dificuldade, etc." />
             </Campo>
             <Campo rotulo="Link (opcional)">
-              <input style={estilos.input} value={form.link} onChange={mudar("link")} placeholder="youtube.com/... ou qualquer link" />
+              <input className="entrada" value={form.link} onChange={mudar("link")} placeholder="youtube.com/... ou qualquer link" />
             </Campo>
-          </div>
-          <div style={estilos.formActions}>
-            <button type="button" style={estilos.ghostBtn} onClick={() => setForm(null)}><X size={16} />Cancelar</button>
-            <button type="submit" style={estilos.primaryBtn}><Check size={16} />Salvar</button>
-          </div>
-        </form>
-      )}
-
-      {ideias.length === 0 && !form ? (
-        <Vazio>Nenhuma ideia anotada ainda. Clique em “Nova ideia” pra guardar links, vídeos ou atividades.</Vazio>
-      ) : (
-        <div style={estilos.ideaGrid}>
-          {ideias.map((ideia) => (
-            <div key={ideia.id} style={estilos.ideaCard}>
-              <div style={{ ...estilos.cardTop, gap: 8 }}>
-                <div style={estilos.cardName}>{ideia.titulo || "Sem título"}</div>
-                <div style={estilos.rowActions}>
-                  <BotaoIcone rotulo="Editar ideia" onClick={() => setForm(ideia)}><Pencil size={13} /></BotaoIcone>
-                  <BotaoIcone rotulo="Apagar ideia" estilo={{ color: cores.coral }} onClick={() => acoes.removerIdeia(ideia.id)}>
-                    <Trash2 size={13} />
-                  </BotaoIcone>
-                </div>
-              </div>
-              {ideia.texto && <div style={estilos.ideaText}>{ideia.texto}</div>}
-              {ideia.link && (
-                <a href={endereco(ideia.link)} target="_blank" rel="noopener noreferrer" style={estilos.ideaLink}>
-                  <ExternalLink size={12} />{ideia.link}
-                </a>
-              )}
-              <div style={estilos.ideaDate}>{dataBR(ideia.criada_em)}</div>
+            <div className="acoes">
+              <Botao type="submit" Icone={Check}>Salvar ideia</Botao>
+              <button type="button" className="botao-leve" onClick={() => setForm(null)}>Cancelar</button>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+          </form>
+        ) : (
+          <Botao Icone={Plus} onClick={() => setForm({ titulo: "", texto: "", link: "", criada_em: hoje() })}>Nova ideia</Botao>
+        )}
+
+        {ideias.length === 0 && !form ? (
+          <Vazio>Nenhuma ideia anotada ainda. Clique em “Nova ideia” pra guardar links, vídeos ou atividades.</Vazio>
+        ) : (
+          <div className="ideias">
+            {ideias.map((ideia) => (
+              <article key={ideia.id} className="ideia">
+                <h2>{ideia.titulo || "Sem título"}</h2>
+                {ideia.texto && <p>{ideia.texto}</p>}
+                {ideia.link && (
+                  <a href={endereco(ideia.link)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} />{ideia.link}</a>
+                )}
+                <footer>
+                  {dataBR(ideia.criada_em)}
+                  <span className="acoes">
+                    <BotaoIcone rotulo="Editar ideia" onClick={() => { setForm(ideia); window.scrollTo(0, 0); }}><Pencil size={17} /></BotaoIcone>
+                    <BotaoIcone rotulo="Apagar ideia" perigo onClick={() => acoes.removerIdeia(ideia.id)}><Trash2 size={17} /></BotaoIcone>
+                  </span>
+                </footer>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { estilos } from "../estilos.js";
-import { Campo } from "../componentes.jsx";
+import { Botao, Campo } from "../componentes.jsx";
 import { api } from "../lib/api.js";
 
 const MENSAGENS = {
@@ -17,19 +16,20 @@ const explicar = (erro) => MENSAGENS[erro.code] || "Não deu certo. Verifique a 
 
 function Moldura({ titulo, children }) {
   return (
-    <div style={{ ...estilos.app, maxWidth: 420, margin: "24px auto" }}>
-      <div style={estilos.eyebrow}>caderno de chamada</div>
-      <h1 style={{ ...estilos.title, marginBottom: 18 }}>{titulo}</h1>
-      {children}
+    <div className="entrada-tela">
+      <header className="entrada-arte">
+        <h1><span className="cursiva">Caderno </span>de aulas</h1>
+      </header>
+      <main className="entrada-form">
+        <h2>{titulo}</h2>
+        {children}
+      </main>
     </div>
   );
 }
 
-const coluna = { ...estilos.formCard, display: "flex", flexDirection: "column", gap: 12 };
-const botaoLink = { ...estilos.backBtn, marginBottom: 8, textDecoration: "underline" };
-
 const TEXTOS = {
-  entrar: ["Minhas Aulas", "Entrar"],
+  entrar: ["Entre no seu caderno", "Entrar"],
   criar: ["Criar conta", "Criar conta"],
   recuperar: ["Recuperar senha", "Enviar link"],
 };
@@ -64,14 +64,14 @@ export default function Login() {
 
   return (
     <Moldura titulo={titulo}>
-      <form style={coluna} onSubmit={enviar}>
+      <form onSubmit={enviar}>
         <Campo rotulo="E-mail">
-          <input style={estilos.input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="entrada" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Campo>
         {modo !== "recuperar" && (
           <Campo rotulo={modo === "criar" ? "Senha (mínimo 8 caracteres)" : "Senha"}>
             <input
-              style={estilos.input}
+              className="entrada"
               type="password"
               required
               minLength={modo === "criar" ? 8 : undefined}
@@ -81,19 +81,19 @@ export default function Login() {
             />
           </Campo>
         )}
-        <button type="submit" disabled={enviando} style={{ ...estilos.primaryBtn, justifyContent: "center" }}>
-          {enviando ? "Aguarde…" : botao}
-        </button>
-        {aviso && <div role="status" style={estilos.listSub}>{aviso}</div>}
+        <Botao type="submit" disabled={enviando}>{enviando ? "Aguarde…" : botao}</Botao>
+        {aviso && <div role="status" className="aviso">{aviso}</div>}
       </form>
+      <div className="entrada-links">
       {modo === "entrar" ? (
         <>
-          <button type="button" style={botaoLink} onClick={() => mudarModo("criar")}>Criar uma conta</button>
-          <button type="button" style={botaoLink} onClick={() => mudarModo("recuperar")}>Esqueci minha senha</button>
+          <button type="button" className="botao-texto" onClick={() => mudarModo("criar")}>Criar uma conta</button>
+          <button type="button" className="botao-texto" onClick={() => mudarModo("recuperar")}>Esqueci minha senha</button>
         </>
       ) : (
-        <button type="button" style={botaoLink} onClick={() => mudarModo("entrar")}>Voltar para o login</button>
+        <button type="button" className="botao-texto" onClick={() => mudarModo("entrar")}>Voltar para o login</button>
       )}
+      </div>
     </Moldura>
   );
 }
@@ -111,12 +111,12 @@ export function NovaSenha({ token, aoTerminar }) {
 
   return (
     <Moldura titulo="Nova senha">
-      <form style={coluna} onSubmit={enviar}>
+      <form onSubmit={enviar}>
         <Campo rotulo="Nova senha (mínimo 8 caracteres)">
-          <input style={estilos.input} type="password" required minLength={8} autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <input className="entrada" type="password" required minLength={8} autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         </Campo>
-        <button type="submit" style={{ ...estilos.primaryBtn, justifyContent: "center" }}>Salvar senha</button>
-        {aviso && <div role="status" style={estilos.listSub}>{aviso}</div>}
+        <Botao type="submit">Salvar senha</Botao>
+        {aviso && <div role="status" className="aviso">{aviso}</div>}
       </form>
     </Moldura>
   );

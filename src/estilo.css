@@ -1,0 +1,255 @@
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+@import "@fontsource/schibsted-grotesk/800.css";
+@import "@fontsource/pinyon-script/400.css";
+
+:root {
+  --tinta: #260a1b;
+  --ameixa: #4a1034;
+  --magenta: #a81f68;
+  --orquidea: #f2b3d7;
+  --petala: #fff8fc;
+  --menta: #dcefe3;
+  --menta-funda: #b9d8c6;
+  --polen: #cfdb6b;
+  --apagado: #6b4a5e;
+  --margem: clamp(16px, 4vw, 56px);
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--menta);
+  color: var(--tinta);
+  font: 400 16px/1.45 "Schibsted Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+a { color: var(--magenta); }
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+.escuro :focus-visible, .menu :focus-visible { outline-color: var(--polen); }
+
+/* Menu flutuante */
+.faixa-demo { background: var(--tinta); color: var(--orquidea); font-size: 14px; padding: 8px var(--margem); }
+.menu { position: sticky; top: 14px; z-index: 10; height: 0; }
+.menu > div { display: flex; justify-content: space-between; gap: 10px; padding: 14px var(--margem) 0; }
+.menu-redondo, .menu-abas {
+  background: rgb(38 10 27 / 0.82);
+  backdrop-filter: blur(14px);
+  color: var(--petala);
+  border: 0;
+  border-radius: 99px;
+  height: 48px;
+}
+.menu-redondo { width: 48px; flex: none; display: grid; place-items: center; }
+.menu-redondo[aria-current], .menu-redondo:hover { background: var(--orquidea); color: var(--tinta); }
+.menu-abas { display: flex; gap: 2px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.menu-abas button {
+  flex: none; border: 0; background: none; border-radius: 99px; padding: 0 16px;
+  font-size: 15px; font-weight: 500; color: inherit;
+}
+.menu-abas button:hover { background: rgb(255 255 255 / 0.12); }
+.menu-abas button[aria-current] { background: var(--orquidea); color: var(--tinta); }
+
+@media (hover: hover) { .menu-redondo.inicio:hover { background: var(--tinta); } }
+.menu-redondo .flor { width: 34px; height: 34px; --ponto: var(--orquidea); --ponto-2: #e46bac; }
+.menu-vago { width: 48px; }
+.aviso-fixo { position: fixed; left: var(--margem); right: var(--margem); bottom: 20px; z-index: 11; }
+
+/* Capa: foto do lírio, grão e título */
+.capa {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 340px; padding: 110px var(--margem) 52px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px;
+  background: var(--luz), url("./arte/lirio.webp") 50% 55% / cover, var(--magenta);
+}
+.capa.alta { min-height: min(640px, 86vh); background-position: 0 0, 50% 40%; }
+.capa::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grao); mix-blend-mode: overlay; }
+.capa { --luz: linear-gradient(90deg, rgb(250 214 233 / 0.8), rgb(250 214 233 / 0.35) 45%, transparent 72%); }
+.capa::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px;
+  background: conic-gradient(var(--menta) 25%, transparent 0 50%, var(--menta) 0 75%, transparent 0) 0 0 / 16px 16px;
+}
+.capa h1 { font-weight: 800; font-size: clamp(50px, 9.5vw, 132px); line-height: 0.84; letter-spacing: -0.07em; max-width: 9em; overflow-wrap: anywhere; }
+.capa.alta h1 { font-size: clamp(64px, 14vw, 200px); }
+.capa h1 .cursiva {
+  display: block; font: 400 0.46em/1 "Pinyon Script", cursive; letter-spacing: 0;
+  margin: 0 0 -0.14em 0.1em; color: var(--ameixa);
+}
+.capa h1 .frase { display: block; }
+.capa-lado { display: grid; gap: 10px; width: min(100%, 400px); }
+
+.vidro {
+  background: rgb(38 10 27 / 0.74); backdrop-filter: blur(16px); color: var(--petala);
+  border-radius: 14px; padding: 16px 18px;
+}
+.vidro .rotulo { color: var(--orquidea); }
+.vidro .numero { display: block; font-size: 34px; font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; }
+.vidro-par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rotulo { font-size: 15px; }
+
+.seletor { display: inline-flex; align-items: center; gap: 4px; background: rgb(38 10 27 / 0.82); color: var(--petala); border-radius: 99px; padding: 5px; width: fit-content; }
+.seletor span { min-width: 132px; text-align: center; font-weight: 500; }
+.seletor button { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--orquidea); color: var(--tinta); }
+
+/* Página */
+.pagina { padding: 36px var(--margem) 0; max-width: 1440px; margin: 0 auto; }
+.pagina > * + * { margin-top: 28px; }
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.suave { color: var(--apagado); }
+.friso { height: 110px; margin: 72px auto 40px; aspect-ratio: 129 / 43; background: url("./arte/lirio.webp") 62% 50% / 190%; mask: url("./arte/friso.svg") center / contain no-repeat; }
+
+/* Botões */
+.botao { display: inline-flex; border: 0; background: none; padding: 0; font-weight: 700; text-align: left; }
+.botao > span { background: var(--tinta); color: var(--petala); border-radius: 99px; padding: 0 22px; height: 48px; display: grid; place-items: center; }
+.botao > i { background: var(--magenta); color: var(--petala); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; transition: transform 0.2s; }
+.botao:not(:disabled):hover > i { transform: translateX(4px); }
+.escuro .botao > span { background: var(--orquidea); color: var(--tinta); }
+.botao-leve { display: inline-flex; align-items: center; justify-content: center; gap: 8px; position: relative; height: 48px; padding: 0 20px; border: 1.5px solid currentcolor; border-radius: 99px; background: none; font-weight: 500; }
+.botao-leve:hover { background: var(--tinta); color: var(--petala); }
+.botao-leve input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.botao-texto { border: 0; background: none; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; text-align: left; }
+.icone { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; }
+.icone:hover { background: var(--orquidea); }
+.icone.perigo:hover { background: var(--magenta); color: var(--petala); }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Situação */
+.selo { display: inline-block; border: 1.5px solid transparent; border-radius: 99px; padding: 4px 13px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.selo.Pago, .selo.Ativa { background: var(--polen); color: var(--tinta); }
+.selo.Atrasado { background: var(--magenta); color: #fff; }
+.selo.Pendente, .selo.Inativa { border-color: currentcolor; background: none; }
+button.selo { padding: 8px 16px; }
+button.selo:hover { box-shadow: 0 0 0 3px rgb(38 10 27 / 0.16); }
+
+/* Blocos das alunas: a cor diz o plano */
+.alunas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.aluna {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px; align-content: space-between;
+  min-height: 258px; padding: 20px; border: 0; border-radius: 14px; text-align: left; font-weight: 400;
+  transition: transform 0.2s;
+}
+.aluna:hover { transform: translateY(-4px); }
+.aluna.Light { background: var(--petala); --vazio: #ecd3e1; }
+.aluna.Standard { background: var(--orquidea); --vazio: #df93c0; --ponto: var(--ameixa); --ponto-2: var(--magenta); }
+.aluna.Fluency { background: var(--ameixa); color: var(--petala); --vazio: #6f2b54; --ponto: var(--orquidea); --ponto-2: #e46bac; }
+.aluna .nome { font-size: 30px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.98; display: block; }
+.aluna .plano { display: block; margin-top: 8px; font-size: 15px; }
+.aluna .flor { width: 124px; height: 124px; margin: -4px -4px 0 0; }
+.aluna .conta { font-size: 46px; font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; }
+.aluna .conta small { display: block; font-size: 15px; font-weight: 400; letter-spacing: 0; line-height: 1.4; margin-top: 8px; }
+.aluna .fim { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 8px; font-size: 15px; text-align: right; }
+
+.flor { display: block; overflow: visible; --p: var(--ponto, var(--magenta)); --p2: var(--ponto-2, #e07bb1); }
+.flor rect { fill: var(--vazio, #ecd3e1); transition: fill 0.5s; }
+.flor .cheia rect { fill: var(--p); }
+.flor .cheia.b rect { fill: var(--p2); }
+.flor .cheia.c rect, .flor .miolo rect { fill: var(--polen); }
+
+/* Linhas do caderno */
+.linhas { border-top: 1.5px solid var(--tinta); }
+.linha { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--menta-funda); }
+.linha > :first-child { min-width: 0; }
+.linha .nome { font-size: 22px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.15; border: 0; background: none; padding: 0; text-align: left; }
+button.nome:hover { color: var(--magenta); text-decoration: underline; text-underline-offset: 4px; }
+.linha.inativa .corpo { opacity: 0.72; }
+.linha .acoes { flex-wrap: nowrap; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.etiqueta { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 3px 9px; font-size: 14px; background: var(--menta-funda); }
+.etiqueta.rosa { background: var(--orquidea); }
+.etiqueta button { border: 0; background: none; padding: 4px; display: grid; }
+.filtros { display: flex; gap: 6px; }
+.filtros button { border: 0; background: none; border-radius: 99px; padding: 9px 16px; font-weight: 500; }
+.filtros button[aria-pressed="true"] { background: var(--tinta); color: var(--petala); }
+
+/* Formulários */
+.folha { background: var(--petala); border-radius: 14px; padding: clamp(18px, 3vw, 30px); display: grid; gap: 20px; }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px; }
+.campo { display: grid; gap: 6px; font-size: 15px; font-weight: 500; align-content: end; }
+.entrada { width: 100%; height: 48px; padding: 0 12px; font-size: 16px; font-weight: 400; background: #fff; color: var(--tinta); border: 1.5px solid #c9a5b8; border-radius: 8px; }
+.entrada:focus { border-color: var(--magenta); outline: 2px solid var(--magenta); outline-offset: 0; }
+textarea.entrada { min-height: 110px; padding: 10px 12px; resize: vertical; }
+.marcar { display: flex; gap: 10px; align-items: center; }
+.marcar input { width: 20px; height: 20px; accent-color: var(--magenta); }
+.horario-novo { display: flex; flex-wrap: wrap; gap: 8px; }
+.horario-novo .entrada { width: auto; min-width: 120px; }
+.com-flor { display: grid; grid-template-columns: 1fr 220px; gap: clamp(20px, 4vw, 48px); align-items: center; }
+.com-flor figure { margin: 0; text-align: center; }
+.com-flor .flor { width: 176px; height: 176px; margin: 0 auto 10px; }
+
+.vazio { display: flex; align-items: center; gap: 20px; padding: 28px 0; font-size: 18px; max-width: 60ch; }
+.vazio .flor { width: 72px; height: 72px; flex: none; --vazio: var(--menta-funda); }
+.aviso { border-radius: 10px; padding: 14px 18px; background: var(--polen); font-weight: 500; }
+.aviso.erro { background: var(--magenta); color: #fff; }
+
+/* Números e gráfico */
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); border-top: 1.5px solid var(--tinta); }
+.numeros > div { padding: 16px 16px 16px 0; }
+.numeros strong { display: block; font-size: clamp(32px, 4.4vw, 58px); font-weight: 700; letter-spacing: -0.06em; line-height: 1.05; }
+.grafico { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 2vw, 26px); }
+.grafico > div { display: grid; grid-template-rows: 240px auto auto; gap: 4px; }
+.grafico .trilho { display: flex; align-items: flex-end; background: var(--menta-funda); margin-bottom: 8px; mask: linear-gradient(90deg, transparent 2px, #000 0) 0 100% / 14px 14px, linear-gradient(#000 12px, transparent 0) 0 100% / 14px 14px; mask-composite: intersect; }
+.grafico .barra { width: 100%; background: var(--magenta); }
+.grafico strong { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(13px, 1.7vw, 20px); }
+
+/* Semana */
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.5px solid var(--tinta); }
+.semana > div { padding: 14px 12px 24px; border-right: 1px solid var(--menta-funda); min-height: 260px; }
+.semana > div:last-child { border: 0; }
+.semana h2 { margin-bottom: 16px; }
+.semana .hoje h2 { color: var(--magenta); }
+.semana button { display: block; width: 100%; margin-bottom: 8px; padding: 12px; border: 0; border-radius: 10px; text-align: left; line-height: 1.2; background: var(--petala); }
+.semana button.Standard { background: var(--orquidea); }
+.semana button.Fluency { background: var(--ameixa); color: var(--petala); }
+.semana button strong { display: block; font-size: 22px; letter-spacing: -0.04em; }
+
+/* Ideias */
+.ideias { columns: 320px; column-gap: 14px; }
+.ideia { break-inside: avoid; margin-bottom: 14px; padding: 20px; border-radius: 14px; background: var(--petala); display: grid; gap: 12px; }
+.ideia:nth-child(3n + 2) { background: var(--orquidea); }
+.ideia p { white-space: pre-wrap; }
+.ideia footer { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.ideia a { overflow-wrap: anywhere; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Login */
+.entrada-tela { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; background: var(--tinta); color: var(--orquidea); }
+.entrada-arte { position: relative; overflow: hidden; padding: var(--margem); display: flex; align-items: flex-end; }
+.entrada-arte::before { content: ""; position: absolute; inset: 0; background: url("./arte/lirio.webp") 60% 50% / cover; mask: url("./arte/ramo.svg") 100% 0 / auto 620px repeat-y; }
+.entrada-arte h1 { position: relative; font-weight: 800; font-size: clamp(56px, 8.4vw, 128px); line-height: 0.84; letter-spacing: -0.07em; }
+.entrada-arte .cursiva { display: block; font: 400 0.62em/1 "Pinyon Script", cursive; letter-spacing: 0; margin-bottom: -0.08em; color: var(--petala); }
+.entrada-form { display: grid; align-content: center; gap: 22px; padding: var(--margem); background: var(--menta); color: var(--tinta); }
+.entrada-form > * { width: min(100%, 400px); }
+.entrada-form form { display: grid; gap: 18px; }
+.entrada-form h2 { font-size: 40px; }
+.entrada-links { display: grid; justify-items: start; }
+
+@media (max-width: 900px) {
+  .semana { grid-template-columns: 1fr; border: 0; }
+  .semana > div { min-height: 0; border: 0; border-top: 1px solid var(--menta-funda); padding: 14px 0; }
+  .semana h2 { font-size: 22px; margin-bottom: 8px; }
+  .entrada-tela { grid-template-columns: 1fr; grid-template-rows: 300px 1fr; }
+  .entrada-arte::before { mask-size: auto 380px; }
+  .entrada-form { align-content: start; padding-top: 36px; }
+}
+@media (max-width: 640px) {
+  .menu-vago { display: none; }
+  .capa { padding-top: 96px; min-height: 280px; background-position: 0 0, 34% 50%; }
+  .capa.alta { min-height: 0; padding-top: 190px; background-position: 0 0, 42% 0; }
+  .vidro { padding: 14px; }
+  .vidro .numero { font-size: 28px; }
+  .entrada-arte h1 { font-size: 50px; }
+  .com-flor { grid-template-columns: 1fr; }
+  .com-flor figure { display: flex; align-items: center; gap: 16px; text-align: left; }
+  .com-flor .flor { width: 92px; height: 92px; margin: 0; flex: none; }
+  .linha.quebra { flex-direction: column; align-items: flex-start; }
+  .grafico { grid-template-columns: repeat(3, 1fr); }
+  .grafico > div { grid-template-rows: 130px auto auto; }
+  .friso { height: 76px; margin-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

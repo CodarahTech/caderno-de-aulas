@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resumoDoMes, situacao, totalDeAulas } from "../src/lib/calculos.js";
+import { proximaAula, resumoDoMes, situacao, totalDeAulas } from "../src/lib/calculos.js";
 import { gerarBackup, lerBackup } from "../src/lib/backup.js";
 import { criarDadosDemo } from "../src/lib/dadosDemo.js";
 import { paraTexto, somarMes } from "../src/lib/datas.js";
@@ -26,6 +26,19 @@ describe("cálculos", () => {
     const hoje = { ...aluna, status: "Inativa", valor: 250 };
     expect(resumoDoMes([hoje], pagamentos, "2026-02")).toEqual({ esperado: 200, recebido: 200, pendente: 0 });
     expect(resumoDoMes([hoje], pagamentos, "2026-03").esperado).toBe(0);
+  });
+
+  it("acha a próxima aula e pula a que já passou hoje", () => {
+    const alunas = [
+      { nome: "A", status: "Ativa", horarios: [{ dia: "Sex", hora: "07:30" }] },
+      { nome: "B", status: "Ativa", horarios: [{ dia: "Sáb", hora: "09:00" }] },
+      { nome: "C", status: "Inativa", horarios: [{ dia: "Sex", hora: "18:00" }] },
+    ];
+    const sexta = (h) => new Date(2026, 11, 18, h, 0);
+    expect(proximaAula(alunas, sexta(7))).toMatchObject({ aluna: { nome: "A" }, quando: "Hoje" });
+    expect(proximaAula(alunas, sexta(16))).toMatchObject({ aluna: { nome: "B" }, quando: "Amanhã", data: "2026-12-19" });
+    expect(proximaAula([alunas[0]], sexta(16))).toMatchObject({ data: "2026-12-25" });
+    expect(proximaAula([], sexta(16))).toBeUndefined();
   });
 
   it("não cobra antes de a aluna começar", () => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, Calendar, Clock, Lightbulb, Settings, TrendingUp, Users, Wallet } from "lucide-react";
-import { estilos, cores } from "./estilos.js";
-import { Vazio } from "./componentes.jsx";
+import { User } from "lucide-react";
+import Flor from "./Flor.jsx";
+import { Botao, Vazio } from "./componentes.jsx";
 import { hoje, mesDe } from "./lib/datas.js";
 import { ativa } from "./lib/calculos.js";
 import Painel from "./telas/Painel.jsx";
@@ -15,13 +15,13 @@ import Ideias from "./telas/Ideias.jsx";
 import Conta from "./telas/Conta.jsx";
 
 const ABAS = [
-  ["painel", "Painel", BookOpen],
-  ["alunas", "Alunas", Users],
-  ["aulas", "Registrar aula", Calendar],
-  ["pagamentos", "Pagamentos", Wallet],
-  ["financeiro", "Financeiro", TrendingUp],
-  ["horarios", "Horários", Clock],
-  ["ideias", "Ideias de aula", Lightbulb],
+  ["painel", "Painel"],
+  ["alunas", "Alunas"],
+  ["aulas", "Registrar aula"],
+  ["pagamentos", "Pagamentos"],
+  ["financeiro", "Financeiro"],
+  ["horarios", "Horários"],
+  ["ideias", "Ideias"],
 ];
 
 export default function Caderno({ repositorio, conta }) {
@@ -43,6 +43,7 @@ export default function Caderno({ repositorio, conta }) {
   }, [repositorio]);
 
   useEffect(() => { recarregar(); }, [recarregar]);
+  useEffect(() => { window.scrollTo(0, 0); }, [aba, perfilId]);
 
   // Grava primeiro e só depois atualiza a tela, para ela nunca mostrar algo que não foi salvo.
   const gravar = async (operacao, atualizar) => {
@@ -120,52 +121,46 @@ export default function Caderno({ repositorio, conta }) {
       gravar(() => repositorio.removerIdeia(id), (d) => ({ ideias: semId(d.ideias, id) })),
   };
 
-  const avisoErro = erro && (
-    <div role="alert" style={{ ...estilos.empty, color: cores.coral, marginBottom: 14 }}>{erro}</div>
-  );
+  const avisoErro = erro && <div role="alert" className="aviso erro">{erro}</div>;
 
   if (!dados) {
     return (
-      <div style={estilos.app}>
+      <div className="pagina">
         {avisoErro || <Vazio>Carregando caderno…</Vazio>}
-        {erro && <button type="button" style={estilos.primaryBtn} onClick={recarregar}>Tentar de novo</button>}
+        {erro && <Botao onClick={recarregar}>Tentar de novo</Botao>}
       </div>
     );
   }
 
   const irPara = (novaAba) => { setPerfilId(null); setEditarId(null); setAba(novaAba); };
-  const abas = conta ? [...ABAS, ["conta", "Conta", Settings]] : ABAS;
   const perfil = dados.alunas.find((a) => a.id === perfilId);
   const props = { ...dados, acoes, mes, setMes, abrirPerfil: setPerfilId };
-  const total = dados.alunas.length;
+  const atual = (id) => (aba === id ? "page" : undefined);
 
   return (
-    <div style={estilos.app}>
-      <header style={estilos.header}>
+    <>
+      <nav className="menu" aria-label="Seções do caderno">
         <div>
-          <div style={estilos.eyebrow}>caderno de chamada</div>
-          <h1 style={estilos.title}>Minhas Aulas</h1>
+          <button type="button" className="menu-redondo inicio" aria-label="Ir para o painel" onClick={() => irPara("painel")}><Flor dadas={8} previstas={8} /></button>
+          <div className="menu-abas">
+            {ABAS.map(([id, rotulo]) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={atual(id)}
+                onClick={(e) => { irPara(id); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+          {conta ? (
+            <button type="button" className="menu-redondo" aria-label="Conta" title="Conta" aria-current={atual("conta")} onClick={() => irPara("conta")}><User size={20} /></button>
+          ) : <span className="menu-vago" />}
         </div>
-        <div style={estilos.badge}>{total} aluna{total === 1 ? "" : "s"}</div>
-      </header>
-
-      <nav style={estilos.nav}>
-        {abas.map(([id, rotulo, Icone]) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={aba === id ? "page" : undefined}
-            onClick={() => irPara(id)}
-            style={{ ...estilos.navBtn, ...(aba === id ? estilos.navBtnActive : {}) }}
-          >
-            <Icone size={16} /><span>{rotulo}</span>
-          </button>
-        ))}
       </nav>
 
-      {avisoErro}
-
-      <main style={estilos.main}>
+      <main>
         {perfil ? (
           <Perfil
             {...props}
@@ -186,6 +181,8 @@ export default function Caderno({ repositorio, conta }) {
           </>
         )}
       </main>
-    </div>
+      {avisoErro && <div className="aviso-fixo">{avisoErro}</div>}
+      <div className="friso" aria-hidden="true" />
+    </>
   );
 }

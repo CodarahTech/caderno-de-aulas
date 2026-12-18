@@ -5,6 +5,12 @@
 export const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 export const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
+const MESES_INTEIROS = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+export const mesInteiro = (mes) => MESES_INTEIROS[Number(mes.slice(5)) - 1];
+
 const dois = (n) => String(n).padStart(2, "0");
 
 export function paraTexto(data) {
