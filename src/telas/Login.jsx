@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { estilos } from "../estilos.js";
 import { Campo } from "../componentes.jsx";
-import { supabase } from "../lib/supabase.js";
+import { api } from "../lib/api.js";
 
 const MENSAGENS = {
   invalid_credentials: "E-mail ou senha incorretos.",
   email_not_confirmed: "Confirme seu e-mail pelo link que enviamos antes de entrar.",
   weak_password: "Escolha uma senha mais forte.",
+  nao_autenticado: "Esse link venceu ou já foi usado. Peça um novo na tela de login.",
   same_password: "A nova senha precisa ser diferente da atual.",
   signup_disabled: "Novos cadastros estão fechados no momento.",
   over_email_send_rate_limit: "Muitos e-mails em pouco tempo. Espere um pouco e tente de novo.",
@@ -47,14 +48,13 @@ export default function Login() {
     e.preventDefault();
     setEnviando(true);
     setAviso("");
-    const voltarPara = window.location.origin;
     let resposta;
     if (modo === "entrar") {
-      resposta = await supabase.auth.signInWithPassword({ email, password: senha });
+      resposta = await api.auth.entrar(email, senha);
     } else if (modo === "criar") {
-      resposta = await supabase.auth.signUp({ email, password: senha, options: { emailRedirectTo: voltarPara } });
+      resposta = await api.auth.criar(email, senha);
     } else {
-      resposta = await supabase.auth.resetPasswordForEmail(email, { redirectTo: voltarPara });
+      resposta = await api.auth.recuperar(email);
     }
     setEnviando(false);
     if (resposta.error) setAviso(explicar(resposta.error));
@@ -98,13 +98,13 @@ export default function Login() {
   );
 }
 
-export function NovaSenha({ aoTerminar }) {
+export function NovaSenha({ token, aoTerminar }) {
   const [senha, setSenha] = useState("");
   const [aviso, setAviso] = useState("");
 
   const enviar = async (e) => {
     e.preventDefault();
-    const { error } = await supabase.auth.updateUser({ password: senha });
+    const { error } = await api.auth.redefinir(token, senha);
     if (error) setAviso(explicar(error));
     else aoTerminar();
   };
