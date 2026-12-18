@@ -10,7 +10,7 @@ export default function GradeHorarios({ alunas, abrirPerfil }) {
       <Capa cursiva="Minha semana" titulo="Horários" />
       <div className="pagina">
         {todos.length === 0 ? (
-          <Vazio>Nenhum horário cadastrado ainda. Adicione dias e horários na aba Alunas.</Vazio>
+          <Vazio>Nenhum horário cadastrado ainda. Adicione dias e horários na aba Alunos.</Vazio>
         ) : (
           <div className="semana">
             {DIAS.map((dia) => {

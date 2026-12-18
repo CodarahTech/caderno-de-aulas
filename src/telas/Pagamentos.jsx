@@ -8,7 +8,7 @@ export default function Pagamentos({ alunas, pagamentos, mes, setMes, acoes }) {
     <>
       <Capa cursiva={`Em ${mesInteiro(mes)}`} titulo="Pagamentos"><SeletorMes mes={mes} setMes={setMes} /></Capa>
       <div className="pagina">
-        {lista.length === 0 ? <Vazio>Nenhuma aluna com mensalidade nesse mês.</Vazio> : (
+        {lista.length === 0 ? <Vazio>Nenhum aluno com mensalidade nesse mês.</Vazio> : (
           <div className="linhas">
             {lista.map((aluna) => {
               const pagamento = pagamentoDe(pagamentos, aluna.id, mes);

@@ -13,7 +13,7 @@ export default function Aulas({ alunas, aulas, acoes }) {
   const [salvando, setSalvando] = useState(false);
 
   if (!alunas.length) {
-    return <><Capa titulo="Registrar aula" /><div className="pagina"><Vazio>Cadastre uma aluna primeiro na aba Alunas.</Vazio></div></>;
+    return <><Capa titulo="Registrar aula" /><div className="pagina"><Vazio>Cadastre um aluno primeiro na aba Alunos.</Vazio></div></>;
   }
 
   const enviar = async (e) => {
@@ -36,9 +36,9 @@ export default function Aulas({ alunas, aulas, acoes }) {
         <form className="folha com-flor" onSubmit={enviar}>
           <div className="folha" style={{ padding: 0 }}>
             <div className="campos">
-              <Campo rotulo="Aluna">
+              <Campo rotulo="Aluno">
                 <select className="entrada" value={alunaId} onChange={(e) => setAlunaId(e.target.value)}>
-                  {ordenadas.map((a) => <option key={a.id} value={a.id}>{a.nome}{ativa(a) ? "" : " (inativa)"}</option>)}
+                  {ordenadas.map((a) => <option key={a.id} value={a.id}>{a.nome}{ativa(a) ? "" : " (inativo)"}</option>)}
                 </select>
               </Campo>
               <Campo rotulo="Data">

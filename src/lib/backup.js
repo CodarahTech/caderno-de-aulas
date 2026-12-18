@@ -65,7 +65,7 @@ export function lerBackup(conteudo) {
   }
   const novo = bruto?.versao === 2;
   if (!novo && !Array.isArray(bruto?.students) && !Array.isArray(bruto?.ideas)) {
-    throw new Error("Não encontrei alunas nem ideias nesse arquivo.");
+    throw new Error("Não encontrei alunos nem ideias nesse arquivo.");
   }
   const origem = novo ? bruto : doFormatoAntigo(bruto);
 

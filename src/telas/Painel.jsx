@@ -43,7 +43,7 @@ export default function Painel({ alunas, aulas, pagamentos, mes, setMes, abrirPe
       <div className="pagina">
         {visiveis.length === 0 ? (
           <Vazio>
-            {ativas.length ? "Nenhuma aluna tinha começado nesse mês." : "Nenhuma aluna ativa no momento. Adicione uma na aba Alunas."}
+            {ativas.length ? "Nenhum aluno tinha começado nesse mês." : "Nenhum aluno ativo no momento. Adicione um na aba Alunos."}
           </Vazio>
         ) : (
           <div className="alunas">
@@ -72,7 +72,7 @@ export default function Painel({ alunas, aulas, pagamentos, mes, setMes, abrirPe
         )}
 
         {inativas > 0 && (
-          <p className="suave">{inativas} aluna{s} inativa{s} não aparece{inativas === 1 ? "" : "m"} aqui. Veja na aba Alunas.</p>
+          <p className="suave">{inativas} aluno{s} inativo{s} não aparece{inativas === 1 ? "" : "m"} aqui. Veja na aba Alunos.</p>
         )}
       </div>
     </>

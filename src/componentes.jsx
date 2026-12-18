@@ -30,7 +30,7 @@ export const Vazio = ({ children }) => (
 export function Botao({ children, Icone = ArrowRight, ...props }) {
   return (
     <button type="button" className="botao" {...props}>
-      <span>{children}</span><i><Icone size={20} /></i>
+      <Icone size={20} aria-hidden="true" />{children}
     </button>
   );
 }
@@ -50,8 +50,9 @@ export function SeletorMes({ mes, setMes }) {
 }
 
 export function Situacao({ valor, onClick, children }) {
-  if (!onClick) return <span className={`selo ${valor}`}>{children || valor}</span>;
-  return <button type="button" className={`selo ${valor}`} onClick={onClick}>{children || valor}</button>;
+  const rotulo = valor === "Ativa" ? "Ativo" : valor === "Inativa" ? "Inativo" : valor;
+  if (!onClick) return <span className={`selo ${valor}`}>{children || rotulo}</span>;
+  return <button type="button" className={`selo ${valor}`} onClick={onClick}>{children || rotulo}</button>;
 }
 
 export function Horarios({ lista }) {

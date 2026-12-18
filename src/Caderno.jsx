@@ -16,7 +16,7 @@ import Conta from "./telas/Conta.jsx";
 
 const ABAS = [
   ["painel", "Painel"],
-  ["alunas", "Alunas"],
+  ["alunas", "Alunos"],
   ["aulas", "Registrar aula"],
   ["pagamentos", "Pagamentos"],
   ["financeiro", "Financeiro"],
@@ -79,8 +79,8 @@ export default function Caderno({ repositorio, conta }) {
       acoes.salvarAluna({ ...aluna, status: ativa(aluna) ? "Inativa" : "Ativa" }),
     removerAluna: async (aluna) => {
       const certeza = window.confirm(
-        `Apagar ${aluna.nome}? As aulas e os pagamentos dela também serão apagados, e não dá para desfazer. ` +
-        "Para guardar o histórico, prefira deixar como inativa.",
+        `Apagar ${aluna.nome}? As aulas e os pagamentos dele também serão apagados, e não dá para desfazer. ` +
+        "Para guardar o histórico, prefira marcar o aluno como inativo.",
       );
       if (!certeza) return false;
       return gravar(

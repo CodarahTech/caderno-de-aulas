@@ -5,7 +5,7 @@ export default function AppDemo() {
   return (
     <>
       <div className="faixa-demo">
-        Demonstração com alunas fictícias. Pode mexer à vontade, nada é salvo.
+        Demonstração com alunos fictícios. Pode mexer à vontade, nada é salvo.
       </div>
       <Caderno repositorio={repositorioDemo} />
     </>

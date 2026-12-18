@@ -21,7 +21,7 @@ export default function Financeiro({ alunas, pagamentos, mes, setMes }) {
         </div>
 
         <h2>Recebido nos últimos 6 meses</h2>
-        {alunas.length === 0 ? <Vazio>Cadastre alunas para ver o histórico de ganhos.</Vazio> : (
+        {alunas.length === 0 ? <Vazio>Cadastre alunos para ver o histórico de ganhos.</Vazio> : (
           <div className="grafico">
             {historico.map((h) => (
               <div key={h.mes}>
