@@ -1,0 +1,27 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}
+  forward-headers-strategy: framework
+  tomcat:
+    threads:
+      min-spare: 2
+      max: 32
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/caderno?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${SPRING_DATASOURCE_USERNAME:caderno}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      minimum-idle: 1
+      maximum-pool-size: 5
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      use-big-decimal-for-floats: true
+      fail-on-trailing-tokens: true
+  servlet:
+    multipart:
+      enabled: false
+app:
+  signup-enabled: ${APP_SIGNUP_ENABLED:true}
+  jwt-secret: ${JWT_SECRET}
