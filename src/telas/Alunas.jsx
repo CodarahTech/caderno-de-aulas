@@ -1,3 +1,4 @@
+import { useAviso } from "../Avisos.jsx";
 import { useState } from "react";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Botao, BotaoIcone, Campo, Capa, Horarios, Interesses, Situacao, Vazio } from "../componentes.jsx";
@@ -10,6 +11,7 @@ const novaAluna = () => ({
 });
 
 function Formulario({ inicial, salvar, cancelar }) {
+  const avisar = useAviso();
   const [form, setForm] = useState(inicial);
   const [dia, setDia] = useState("Seg");
   const [hora, setHora] = useState("");
@@ -17,14 +19,15 @@ function Formulario({ inicial, salvar, cancelar }) {
   const mudar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
   const adicionarHorario = () => {
-    if (!hora) return;
+    if (!hora) return avisar("Escolha um horário antes de adicionar.", "erro");
+    avisar(null);
     setForm({ ...form, horarios: [...form.horarios, { dia, hora }] });
     setHora("");
   };
 
   const enviar = async (e) => {
     e.preventDefault();
-    if (!form.nome.trim()) return;
+    if (!form.nome.trim()) return avisar("Informe o nome do aluno.", "erro");
     setSalvando(true);
     const salvou = await salvar({
       ...form,
@@ -115,7 +118,7 @@ function Formulario({ inicial, salvar, cancelar }) {
 
       <div className="acoes">
         <Botao type="submit" disabled={salvando} Icone={Check}>{salvando ? "Salvando…" : "Salvar aluno"}</Botao>
-        <button type="button" className="botao-leve" onClick={cancelar}>Cancelar</button>
+        <button type="button" className="botao-leve" onClick={() => { avisar(null); cancelar(); }}>Cancelar</button>
       </div>
     </form>
   );

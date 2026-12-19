@@ -1,3 +1,4 @@
+import { useAviso } from "../Avisos.jsx";
 import { useState } from "react";
 import { Check, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { Botao, BotaoIcone, Campo, Capa, Vazio } from "../componentes.jsx";
@@ -7,12 +8,13 @@ import { dataBR, hoje } from "../lib/datas.js";
 const endereco = (link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`);
 
 export default function Ideias({ ideias, acoes }) {
+  const avisar = useAviso();
   const [form, setForm] = useState(null);
   const mudar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
   const enviar = async (e) => {
     e.preventDefault();
-    if (!form.titulo.trim() && !form.texto.trim()) return;
+    if (!form.titulo.trim() && !form.texto.trim()) return avisar("Preencha o título ou a anotação da ideia.", "erro");
     if (await acoes.salvarIdeia({ ...form, link: form.link.trim() })) setForm(null);
   };
 
@@ -33,7 +35,7 @@ export default function Ideias({ ideias, acoes }) {
             </Campo>
             <div className="acoes">
               <Botao type="submit" Icone={Check}>Salvar ideia</Botao>
-              <button type="button" className="botao-leve" onClick={() => setForm(null)}>Cancelar</button>
+              <button type="button" className="botao-leve" onClick={() => { avisar(null); setForm(null); }}>Cancelar</button>
             </div>
           </form>
         ) : (

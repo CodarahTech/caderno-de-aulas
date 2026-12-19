@@ -1,3 +1,4 @@
+import { useAviso } from "./Avisos.jsx";
 import { useEffect, useState } from "react";
 import Caderno from "./Caderno.jsx";
 import Login, { NovaSenha } from "./telas/Login.jsx";
@@ -12,6 +13,7 @@ function tokenDoLink() {
 }
 
 export default function App() {
+  const avisar = useAviso();
   const [sessao, setSessao] = useState(undefined); // undefined = ainda verificando
   const [tokenSenha, setTokenSenha] = useState(tokenDoLink);
 
@@ -21,10 +23,14 @@ export default function App() {
   }, [tokenSenha]);
 
   useEffect(() => {
-    const cancelar = api.auth.aoMudar(setSessao);
+    const cancelar = api.auth.aoMudar((atual, motivo) => {
+      setSessao(atual);
+      if (motivo === "expirada") avisar("Sua sessão expirou. Entre novamente.", "erro");
+      if (motivo === "saida") avisar("Você saiu da conta.");
+    });
     api.auth.iniciar();
     return cancelar;
-  }, []);
+  }, [avisar]);
 
   if (sessao === undefined) return <div className="pagina"><Vazio>Carregando caderno…</Vazio></div>;
   if (tokenSenha) return <NovaSenha token={tokenSenha} aoTerminar={() => setTokenSenha(null)} />;

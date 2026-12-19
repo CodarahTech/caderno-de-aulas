@@ -77,7 +77,7 @@ class Autenticacao {
         try {
             usuarios.inserir(usuario);
         } catch (DuplicateKeyException erro) {
-            throw new ErroApi(409, "user_already_exists", "Já existe uma conta com esse e-mail.");
+            throw new ErroApi(422, "validacao", "Confira os dados informados.");
         }
         return sessoes.criar(usuario);
     }

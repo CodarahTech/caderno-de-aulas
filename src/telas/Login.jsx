@@ -1,10 +1,12 @@
+import { useAviso } from "../Avisos.jsx";
 import { useState } from "react";
 import { Botao, Campo } from "../componentes.jsx";
 import { api } from "../lib/api.js";
 
 const MENSAGENS = {
+  validacao: "Confira o e-mail e os dados informados.",
+  rede: "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
   invalid_credentials: "E-mail ou senha incorretos.",
-  email_not_confirmed: "Confirme seu e-mail pelo link que enviamos antes de entrar.",
   weak_password: "Escolha uma senha mais forte.",
   nao_autenticado: "Esse link venceu ou já foi usado. Peça um novo na tela de login.",
   same_password: "A nova senha precisa ser diferente da atual.",
@@ -12,7 +14,7 @@ const MENSAGENS = {
   over_email_send_rate_limit: "Muitos e-mails em pouco tempo. Espere um pouco e tente de novo.",
   over_request_rate_limit: "Muitas tentativas. Espere um pouco e tente de novo.",
 };
-const explicar = (erro) => MENSAGENS[erro.code] || "Não deu certo. Verifique a internet e tente de novo.";
+const explicar = (erro) => MENSAGENS[erro.code] || "Não foi possível concluir a solicitação. Tente novamente.";
 
 function Moldura({ titulo, children }) {
   return (
@@ -35,6 +37,7 @@ const TEXTOS = {
 };
 
 export default function Login() {
+  const avisar = useAviso();
   const [modo, setModo] = useState("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -42,10 +45,11 @@ export default function Login() {
   const [enviando, setEnviando] = useState(false);
   const [titulo, botao] = TEXTOS[modo];
 
-  const mudarModo = (novo) => { setModo(novo); setAviso(""); setSenha(""); };
+  const mudarModo = (novo) => { avisar(null); setModo(novo); setAviso(""); setSenha(""); };
 
   const enviar = async (e) => {
     e.preventDefault();
+    avisar(null);
     setEnviando(true);
     setAviso("");
     let resposta;
@@ -57,9 +61,9 @@ export default function Login() {
       resposta = await api.auth.recuperar(email);
     }
     setEnviando(false);
-    if (resposta.error) setAviso(explicar(resposta.error));
-    else if (modo === "criar" && !resposta.data.session) setAviso("Enviamos um link para o seu e-mail. Abra para confirmar a conta.");
+    if (resposta.error) avisar(explicar(resposta.error), "erro");
     else if (modo === "recuperar") setAviso("Se houver uma conta com esse e-mail, o link chega em alguns minutos.");
+    else avisar(modo === "criar" ? "Conta criada com sucesso." : "Login bem-sucedido.");
   };
 
   return (
@@ -100,13 +104,14 @@ export default function Login() {
 
 export function NovaSenha({ token, aoTerminar }) {
   const [senha, setSenha] = useState("");
-  const [aviso, setAviso] = useState("");
+  const avisar = useAviso();
 
   const enviar = async (e) => {
     e.preventDefault();
     const { error } = await api.auth.redefinir(token, senha);
-    if (error) setAviso(explicar(error));
-    else aoTerminar();
+    if (error) return avisar(explicar(error), "erro");
+    avisar("Senha redefinida com sucesso.");
+    aoTerminar();
   };
 
   return (
@@ -116,7 +121,6 @@ export function NovaSenha({ token, aoTerminar }) {
           <input className="entrada" type="password" required minLength={8} autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         </Campo>
         <Botao type="submit">Salvar senha</Botao>
-        {aviso && <div role="status" className="aviso">{aviso}</div>}
       </form>
     </Moldura>
   );

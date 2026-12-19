@@ -1,3 +1,5 @@
+import { useAviso } from "./Avisos.jsx";
+import { mensagemErro } from "./lib/mensagens.js";
 import { useCallback, useEffect, useState } from "react";
 import { User } from "lucide-react";
 import Flor from "./Flor.jsx";
@@ -25,6 +27,7 @@ const ABAS = [
 ];
 
 export default function Caderno({ repositorio, conta }) {
+  const avisar = useAviso();
   const [dados, setDados] = useState(null);
   const [aba, setAba] = useState("painel");
   const [mes, setMes] = useState(mesDe(hoje()));
@@ -36,9 +39,10 @@ export default function Caderno({ repositorio, conta }) {
     try {
       setDados(await repositorio.carregar());
       setErro("");
+      return true;
     } catch (e) {
-      console.error(e);
-      setErro("Não consegui carregar seus dados. Verifique a internet e tente de novo.");
+      if (e.status !== 401) setErro(mensagemErro(e, "carregar seus dados"));
+      return false;
     }
   }, [repositorio]);
 
@@ -46,15 +50,14 @@ export default function Caderno({ repositorio, conta }) {
   useEffect(() => { window.scrollTo(0, 0); }, [aba, perfilId]);
 
   // Grava primeiro e só depois atualiza a tela, para ela nunca mostrar algo que não foi salvo.
-  const gravar = async (operacao, atualizar) => {
+  const gravar = async (acao, sucesso, operacao, atualizar) => {
     try {
       const resultado = await operacao();
       setDados((atual) => ({ ...atual, ...atualizar(atual, resultado) }));
-      setErro("");
+      avisar(sucesso);
       return true;
     } catch (e) {
-      console.error(e);
-      setErro("Não consegui salvar. Nada foi alterado, tente de novo.");
+      if (e.status !== 401) avisar(mensagemErro(e, acao), "erro");
       return false;
     }
   };
@@ -63,8 +66,9 @@ export default function Caderno({ repositorio, conta }) {
   const semId = (lista, id) => lista.filter((x) => x.id !== id);
 
   const acoes = {
-    salvarAluna: ({ primeiro_mes_pago, ...aluna }) =>
+    salvarAluna: ({ primeiro_mes_pago, ...aluna }, sucesso = aluna.id ? "Aluno atualizado." : "Aluno salvo.") =>
       gravar(
+        "salvar o aluno", sucesso,
         () => repositorio.salvarAluna({ ...aluna, primeiro_mes_pago }),
         (d, id) => {
           const salva = { ...aluna, id };
@@ -76,7 +80,10 @@ export default function Caderno({ repositorio, conta }) {
         },
       ),
     alternarStatus: (aluna) =>
-      acoes.salvarAluna({ ...aluna, status: ativa(aluna) ? "Inativa" : "Ativa" }),
+      acoes.salvarAluna(
+        { ...aluna, status: ativa(aluna) ? "Inativa" : "Ativa" },
+        ativa(aluna) ? "Aluno marcado como inativo." : "Aluno reativado.",
+      ),
     removerAluna: async (aluna) => {
       const certeza = window.confirm(
         `Apagar ${aluna.nome}? As aulas e os pagamentos dele também serão apagados, e não dá para desfazer. ` +
@@ -84,6 +91,7 @@ export default function Caderno({ repositorio, conta }) {
       );
       if (!certeza) return false;
       return gravar(
+        "apagar o aluno", "Aluno apagado.",
         () => repositorio.removerAluna(aluna.id),
         (d) => ({
           alunas: semId(d.alunas, aluna.id),
@@ -93,13 +101,22 @@ export default function Caderno({ repositorio, conta }) {
       );
     },
     registrarAula: (aula) =>
-      gravar(() => repositorio.registrarAula(aula), (d, nova) => ({ aulas: [...d.aulas, nova] })),
+      gravar(
+        "registrar a aula", "Aula registrada.",
+        () => repositorio.registrarAula(aula),
+        (d, nova) => ({ aulas: [...d.aulas, nova] }),
+      ),
     removerAula: (id) =>
       window.confirm("Apagar esta aula?") &&
-      gravar(() => repositorio.removerAula(id), (d) => ({ aulas: semId(d.aulas, id) })),
+      gravar(
+        "apagar a aula", "Aula apagada.",
+        () => repositorio.removerAula(id),
+        (d) => ({ aulas: semId(d.aulas, id) }),
+      ),
     marcarPago: (aluna, mesPago) => {
       const pagamento = { aluna_id: aluna.id, mes: mesPago, pago_em: hoje(), valor: aluna.valor };
       return gravar(
+        "registrar o pagamento", "Pagamento registrado.",
         () => repositorio.marcarPago(pagamento),
         (d) => ({
           pagamentos: [...d.pagamentos.filter((p) => !(p.aluna_id === aluna.id && p.mes === mesPago)), pagamento],
@@ -108,17 +125,23 @@ export default function Caderno({ repositorio, conta }) {
     },
     desmarcarPago: (aluna, mesPago) =>
       gravar(
+        "desfazer o pagamento", "Pagamento desfeito.",
         () => repositorio.desmarcarPago(aluna.id, mesPago),
         (d) => ({ pagamentos: d.pagamentos.filter((p) => !(p.aluna_id === aluna.id && p.mes === mesPago)) }),
       ),
     salvarIdeia: (ideia) =>
       gravar(
+        "salvar a ideia", ideia.id ? "Ideia atualizada." : "Ideia salva.",
         () => repositorio.salvarIdeia(ideia),
         (d, salva) => ({ ideias: ideia.id ? trocar(d.ideias, salva) : [salva, ...d.ideias] }),
       ),
     removerIdeia: (id) =>
       window.confirm("Apagar esta ideia?") &&
-      gravar(() => repositorio.removerIdeia(id), (d) => ({ ideias: semId(d.ideias, id) })),
+      gravar(
+        "apagar a ideia", "Ideia apagada.",
+        () => repositorio.removerIdeia(id),
+        (d) => ({ ideias: semId(d.ideias, id) }),
+      ),
   };
 
   const avisoErro = erro && <div role="alert" className="aviso erro">{erro}</div>;
@@ -132,7 +155,7 @@ export default function Caderno({ repositorio, conta }) {
     );
   }
 
-  const irPara = (novaAba) => { setPerfilId(null); setEditarId(null); setAba(novaAba); };
+  const irPara = (novaAba) => { avisar(null); setPerfilId(null); setEditarId(null); setAba(novaAba); };
   const perfil = dados.alunas.find((a) => a.id === perfilId);
   const props = { ...dados, acoes, mes, setMes, abrirPerfil: setPerfilId };
   const atual = (id) => (aba === id ? "page" : undefined);
@@ -181,7 +204,6 @@ export default function Caderno({ repositorio, conta }) {
           </>
         )}
       </main>
-      {avisoErro && <div className="aviso-fixo">{avisoErro}</div>}
       <div className="friso" aria-hidden="true" />
     </>
   );
