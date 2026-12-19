@@ -13,8 +13,8 @@ function lerSessao() {
   }
 }
 
-function avisar(sessao) {
-  ouvintes.forEach((ouvinte) => ouvinte(sessao));
+function avisar(sessao, motivo) {
+  ouvintes.forEach((ouvinte) => ouvinte(sessao, motivo));
 }
 
 function guardar(sessao) {
@@ -22,9 +22,9 @@ function guardar(sessao) {
   avisar(sessao);
 }
 
-function limpar() {
+function limpar(motivo) {
   localStorage.removeItem(CHAVE);
-  avisar(null);
+  avisar(null, motivo);
 }
 
 // Lança { code, message, status } em qualquer resposta que não seja 2xx.
@@ -58,7 +58,11 @@ async function chamar(metodo, caminho, corpo, { publica = false } = {}) {
   } catch {
     // corpo sem JSON (proxy fora do ar, por exemplo)
   }
-  if (resposta.status === 401 && !publica) limpar();
+  // Uma resposta atrasada não deve encerrar uma sessão mais recente.
+  if (resposta.status === 401 && !publica && caminho !== "/auth/logout") {
+    const atual = lerSessao();
+    if (atual?.token === sessao?.token) limpar("expirada");
+  }
   throw {
     code: erro.code || "erro_interno",
     message: erro.message || "Erro no servidor.",
@@ -100,15 +104,15 @@ export const api = {
         await chamar("GET", "/auth/me");
         avisar(lerSessao());
       } catch (erro) {
-        // sem internet a sessão continua guardada, o login só some se o servidor recusar
-        if (erro.status === 0) avisar(lerSessao());
+        // Só o 401 encerra a sessão. A tela de dados permite tentar novamente.
+        if (erro.status !== 401) avisar(lerSessao());
       }
     },
 
     entrar: (email, senha) =>
       tentar(chamar("POST", "/auth/login", { email, senha }, publica).then((s) => (guardar(s), s))),
     criar: (email, senha) =>
-      tentar(chamar("POST", "/auth/register", { email, senha }, publica).then((s) => (guardar(s), { session: s }))),
+      tentar(chamar("POST", "/auth/register", { email, senha }, publica).then((s) => (guardar(s), s))),
     recuperar: (email) => tentar(chamar("POST", "/auth/recuperar", { email }, publica)),
     redefinir: (token, senhaNova) =>
       tentar(chamar("POST", "/auth/redefinir", { token, senha_nova: senhaNova }, publica).then((s) => (guardar(s), s))),
@@ -116,7 +120,7 @@ export const api = {
     sair() {
       // o servidor não guarda sessão, então o aviso a ele é só cortesia
       chamar("POST", "/auth/logout").catch(() => {});
-      limpar();
+      limpar("saida");
     },
   },
 };

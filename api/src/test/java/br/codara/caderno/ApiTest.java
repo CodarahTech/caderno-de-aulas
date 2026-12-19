@@ -176,7 +176,10 @@ class ApiTest {
         String token = sessao.path("token").stringValue();
         assertTrue(sessao.path("expira_em").stringValue().endsWith("Z"));
         assertEquals(email, ok(200, enviar("GET", "/auth/me", token, null)).path("email").stringValue());
-        erro(409, "user_already_exists", enviar("POST", "/auth/register", null, credenciais(email, SENHA)));
+        var recusado = ok(422, enviar("POST", "/auth/register", null, credenciais(email, SENHA)));
+        assertEquals("validacao", recusado.path("code").stringValue());
+        assertEquals("Confira os dados informados.", recusado.path("message").stringValue());
+        assertEquals(2, recusado.size());
         erro(401, "invalid_credentials", enviar("POST", "/auth/login", null, credenciais(email, "errada")));
         erro(401, "invalid_credentials", enviar("POST", "/auth/login", null, credenciais(emailNovo(), "errada")));
         erro(422, "weak_password", enviar("POST", "/auth/register", null, credenciais(emailNovo(), "é".repeat(37))));
