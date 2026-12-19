@@ -234,6 +234,10 @@ textarea.entrada { min-height: 110px; padding: 10px 12px; resize: vertical; }
 .entrada-form form { display: grid; gap: 18px; }
 .entrada-form h2 { font-size: 40px; }
 .entrada-links { display: grid; justify-items: start; }
+@media (hover: hover) {
+  .botao-texto:hover { color: var(--magenta); text-decoration-thickness: 2px; }
+  .filtros button[aria-pressed="false"]:hover { background: var(--orquidea); }
+}
 
 @media (max-width: 900px) {
   .semana { grid-template-columns: 1fr; border: 0; }
